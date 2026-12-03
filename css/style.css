@@ -458,6 +458,17 @@ section {
   transform: rotateY(180deg);     /* Y ekseni etrafında yarım tur */
 }
 
+/* Açılmış kartın arkada kalan ön yüzü fareyle de seçilmesin (hover efekti çalışmasın). */
+.kitap-karti.acik .kart-on {
+  pointer-events: none;
+}
+
+/* Ana sayfadaki günün kitabı: Tek kart, çok genişlemesin ve ortada dursun. */
+.gunun-kitabi {
+  max-width: 22rem;
+  margin-inline: auto;
+}
+
 .kart-yuz {
   grid-area: 1 / 1;               /* İki yüz de 1. satır 1. sütunda: Üst üste biner */
   display: flex;
@@ -538,6 +549,7 @@ section {
   width: 120px;
   aspect-ratio: 2 / 3;            /* Kitap kapağı oranı */
   object-fit: cover;              /* Resim oranı farklıysa kırp, yamultma */
+  background-color: var(--renk-cizgi);   /* Kapak inene kadar boş bir kutu görünsün */
   border-radius: 4px;
   box-shadow: var(--golge);
 }

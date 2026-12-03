@@ -5,9 +5,12 @@
 // 1. Mobil menü              (Ders 7)
 // 2. Karanlık mod            (Ders 8)
 // 3. Veri yardımcıları       (Ders 9-10)
+// 4. Kitap kartı (paket)     (Ders 10)
 //
 // Bu dosya her sayfanın en sonunda yüklenir. O anda HTML'in
 // tamamı hazır olduğu için öğeleri hemen bulabiliriz.
+// Sayfaya özel dosyalar (anasayfa.js, randevu.js) bu dosyadan
+// SONRA yüklenir ve buradaki fonksiyonları kullanır.
 //
 // Güvenlik kuralı: Dışarıdan gelen hiçbir metin innerHTML ile
 // sayfaya yazılmaz, her zaman textContent kullanılır.
@@ -64,3 +67,248 @@ menuBaglantilari.forEach(function (baglanti) {
     menuyuAyarla(false);
   });
 });
+
+
+// ---------------------------------------------------------
+// 2. Karanlık mod
+// ---------------------------------------------------------
+
+// localStorage'daki anahtarın adı. Tek yerde tutuyoruz ki yazım hatası olmasın.
+// Büyük harfle yazmak "bu değer hiç değişmeyen bir ayar" demenin yaygın yoludur.
+const TEMA_ANAHTARI = "kapaksiz-tema";
+const temaDugmesi = document.querySelector(".tema-dugmesi");
+
+// Verilen temayı sayfaya uygular ve düğmeyi buna göre günceller.
+// tema: "karanlik" ya da "acik" (ya da hiç kayıt yoksa null)
+function temayiUygula(tema) {
+  const karanlikMi = tema === "karanlik";
+
+  // CSS'teki :root[data-tema="karanlik"] kuralı bu nitelik sayesinde devreye girer.
+  if (karanlikMi) {
+    document.documentElement.setAttribute("data-tema", "karanlik");
+  } else {
+    document.documentElement.removeAttribute("data-tema");
+  }
+
+  // Düğme, tıklayınca ne olacağını göstersin: karanlıktayken güneş, aydınlıktayken ay.
+  temaDugmesi.textContent = karanlikMi ? "☀️" : "🌙";
+  temaDugmesi.setAttribute("aria-label", karanlikMi ? "Açık moda geç" : "Karanlık moda geç");
+  // aria-pressed: Ekran okuyucuya "bu düğme şu an basılı (açık)" bilgisini verir.
+  temaDugmesi.setAttribute("aria-pressed", String(karanlikMi));
+}
+
+// Sayfa açılınca kayıtlı tercihi uygula. localStorage.getItem, kayıt yoksa null döndürür.
+// (tema.js, <html>'e niteliği zaten eklemişti; burada düğmenin simgesini de ayarlıyoruz.)
+temayiUygula(localStorage.getItem(TEMA_ANAHTARI));
+
+temaDugmesi.addEventListener("click", function () {
+  const suAnKaranlikMi = document.documentElement.getAttribute("data-tema") === "karanlik";
+  const yeniTema = suAnKaranlikMi ? "acik" : "karanlik";
+
+  temayiUygula(yeniTema);
+  // localStorage.setItem(anahtar, değer): Tarayıcıya kalıcı olarak kaydeder.
+  // Sekmeyi kapatıp yarın açsan da tercih hatırlanır.
+  localStorage.setItem(TEMA_ANAHTARI, yeniTema);
+});
+
+
+// ---------------------------------------------------------
+// 3. Veri yardımcıları
+// ---------------------------------------------------------
+
+// Kendi JSON dosyamızdaki ruh hallerini okur.
+// async: Bu fonksiyonun içinde await kullanılabilir; fonksiyon bir Promise döndürür.
+async function ruhHalleriniGetir() {
+  // fetch: Bir adrese istek atar. await: Cevap gelene kadar bu satırda bekler,
+  // ama tarayıcıyı dondurmaz; kullanıcı bu sırada sayfayı kullanmaya devam edebilir.
+  const yanit = await fetch("data/moods.json");
+
+  // fetch, dosya bulunamasa (404) bile hata fırlatmaz. Durumu kendimiz kontrol ederiz.
+  // yanit.ok: Durum kodu 200-299 arasındaysa true.
+  if (!yanit.ok) {
+    throw new Error("Ruh halleri okunamadı (durum kodu " + yanit.status + ")");
+  }
+
+  // .json(): Gelen metni JavaScript dizisine/nesnesine çevirir. Bu da beklemek ister.
+  return await yanit.json();
+}
+
+// Bir durum paragrafına mesaj yazar (yükleniyor, hata, bilgi).
+// hataMi true ise CSS'teki .durum.hata kuralıyla kırmızı görünür.
+// Mesaj boşsa CSS'teki .durum:empty kuralı paragrafı gizler.
+function durumGoster(durumOgesi, metin, hataMi) {
+  durumOgesi.textContent = metin;
+  durumOgesi.classList.toggle("hata", Boolean(hataMi));
+}
+
+// Open Library adresleri. API anahtarı gerektirmez.
+const API_ADRESI = "https://openlibrary.org/search.json";
+const KAPAK_ADRESI = "https://covers.openlibrary.org/b/id/";
+
+// Open Library'den bir konudaki kitapları çeker ve sadece işimize yarayanları döndürür.
+// konu: moods.json'daki "konu" alanı, ör. "mystery"
+async function kitaplariGetir(konu) {
+  // encodeURIComponent: Konu adındaki boşluk gibi özel karakterleri adrese uygun hâle getirir.
+  // fields: Sadece ihtiyacımız olan alanları ister; cevap küçük ve hızlı olur.
+  const adres = API_ADRESI +
+    "?subject=" + encodeURIComponent(konu) +
+    "&fields=key,title,author_name,first_sentence,cover_i,first_publish_year" +
+    "&limit=100";
+
+  const yanit = await fetch(adres);
+  if (!yanit.ok) {
+    throw new Error("Open Library cevap vermedi (durum kodu " + yanit.status + ")");
+  }
+  const veri = await yanit.json();
+
+  // veri.docs: Kitapların listesi.
+  // map: Her ham kaydı bizim sade biçimimize çevirir; uygun olmayanlar null olur.
+  // filter: null olanları atar. Sonuçta sadece oynanabilir kitaplar kalır.
+  return veri.docs
+    .map(kitabiDuzenle)
+    .filter(function (kitap) {
+      return kitap !== null;
+    });
+}
+
+// API'den gelen tek bir kaydı kontrol eder ve sade bir nesneye çevirir.
+// Kapağı ya da uygun bir ilk cümlesi olmayan kitap oyuna giremez → null.
+function kitabiDuzenle(ham) {
+  if (!ham.cover_i || !Array.isArray(ham.first_sentence)) {
+    return null;
+  }
+
+  // first_sentence bir dizi; içinden ilk uygun olanı bul.
+  const cumle = ham.first_sentence.find(ilkCumleUygunMu);
+  if (!cumle) {
+    return null;
+  }
+
+  return {
+    anahtar: ham.key,                        // ör. "/works/OL472165W", her kitap için benzersiz
+    baslik: ham.title,
+    yazar: ham.author_name ? ham.author_name.join(", ") : "Bilinmeyen yazar",
+    ilkCumle: cumle.trim(),
+    kapakId: ham.cover_i,
+    yil: ham.first_publish_year              // Bazı kayıtlarda yok; o zaman undefined olur
+  };
+}
+
+// Bazı ilk cümleler Felemenkçe, Almanca gibi başka dillerde geliyor.
+// Basit bir kontrol: Sadece İngiliz alfabesi ve noktalama işaretleri olsun,
+// uzunluğu makul olsun ve içinde en az 2 sık kullanılan İngilizce kelime geçsin.
+const INGILIZCE_KELIMELER = /\b(the|and|of|to|was|he|she|it|i|that|is|his|her|had|with|for|on|in|a|my|you)\b/gi;
+
+function ilkCumleUygunMu(cumle) {
+  const sadeceLatin = /^[\x20-\x7E‘’“”–—…]+$/.test(cumle);
+  const uzunlukUygun = cumle.length >= 20 && cumle.length <= 300;
+  const eslesmeler = cumle.match(INGILIZCE_KELIMELER) || [];
+  return sadeceLatin && uzunlukUygun && eslesmeler.length >= 2;
+}
+
+// Diziyi karıştırır (Fisher-Yates yöntemi). Her yüklemede farklı paketler gelsin diye.
+// Sondan başa doğru her elemanı, kendisinden önceki rastgele bir elemanla yer değiştirir.
+function karistir(dizi) {
+  const kopya = dizi.slice();              // Asıl diziyi bozmamak için kopyası üzerinde çalış
+  for (let i = kopya.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopya[i], kopya[j]] = [kopya[j], kopya[i]];   // İki elemanın yerini değiştir
+  }
+  return kopya;
+}
+
+
+// ---------------------------------------------------------
+// 4. Kitap kartı (paket)
+// ---------------------------------------------------------
+// Üretilen yapı (CSS Bölüm 5'teki .kitap-karti kurallarıyla eşleşir):
+// <article class="kitap-karti">
+//   <div class="kart-ic">
+//     <div class="kart-yuz kart-on" role="button" tabindex="0">  ilk cümle + etiketler </div>
+//     <div class="kart-yuz kart-arka">  kapak + başlık + yazar + düğme </div>
+//   </div>
+// </article>
+
+// Küçük yardımcı: Etiketi ve sınıfı verilen bir öğe oluşturur, isteğe bağlı metin yazar.
+function ogeOlustur(etiket, sinif, metin) {
+  const oge = document.createElement(etiket);
+  if (sinif) {
+    oge.classList.add(sinif);
+  }
+  if (metin) {
+    oge.textContent = metin;               // textContent: Metin olduğu gibi yazılır, HTML olarak çalışmaz
+  }
+  return oge;
+}
+
+// kitap: kitabiDuzenle'nin döndürdüğü nesne
+// etiketler: Ön yüzde gösterilecek küçük etiketler, ör. ["Yağmurlu bir akşam", 1937]
+function kitapKartiOlustur(kitap, etiketler) {
+  const kart = ogeOlustur("article", "kitap-karti");
+  const ic = ogeOlustur("div", "kart-ic");
+
+  // --- Ön yüz: Paket ---
+  const on = ogeOlustur("div", "kart-yuz");
+  on.classList.add("kart-on");
+  // Ön yüz bir <div>, ama düğme gibi davranıyor. Klavyeyle de ulaşılabilsin diye:
+  on.setAttribute("role", "button");       // Ekran okuyucu "düğme" desin
+  on.setAttribute("tabindex", "0");        // Tab tuşuyla odaklanılabilsin
+  on.setAttribute("aria-label", "Paketi aç. İlk cümle: " + kitap.ilkCumle);
+
+  const alinti = ogeOlustur("blockquote", "ilk-cumle");
+  alinti.appendChild(ogeOlustur("p", null, "“" + kitap.ilkCumle + "”"));
+  on.appendChild(alinti);
+
+  const etiketListesi = ogeOlustur("ul", "etiketler");
+  etiketler
+    .filter(Boolean)                       // Boş etiketleri (ör. yılı bilinmeyen) atla
+    .forEach(function (etiket) {
+      etiketListesi.appendChild(ogeOlustur("li", null, String(etiket)));
+    });
+  on.appendChild(etiketListesi);
+
+  // --- Arka yüz: Kapak ve isim ---
+  const arka = ogeOlustur("div", "kart-yuz");
+  arka.classList.add("kart-arka");
+
+  const kapak = ogeOlustur("img", "kart-kapak");
+  kapak.src = KAPAK_ADRESI + kitap.kapakId + "-M.jpg";
+  kapak.alt = kitap.baslik + " kitabının kapağı";
+  kapak.loading = "lazy";                  // Kart ekrana yaklaşınca indirilsin, sayfa hızlı açılsın
+  kapak.width = 120;
+  kapak.height = 180;
+
+  const okuDugmesi = ogeOlustur("button", "dugme", "Okudum, mühürle");
+  okuDugmesi.type = "button";
+  okuDugmesi.classList.add("okudum-dugmesi");   // Ders 12'de pasaporta kaydetme bu düğmeye bağlanacak
+
+  arka.append(
+    kapak,
+    ogeOlustur("h3", "kart-baslik", kitap.baslik),
+    ogeOlustur("p", "kart-yazar", kitap.yazar),
+    okuDugmesi
+  );
+
+  ic.append(on, arka);
+  kart.appendChild(ic);
+
+  // --- Paketi açma ---
+  function paketiAc() {
+    kart.classList.add("acik");            // CSS: .kitap-karti.acik .kart-ic → 180° döner
+    on.setAttribute("tabindex", "-1");     // Görünmeyen ön yüz artık Tab ile seçilmesin
+    on.setAttribute("aria-hidden", "true");
+    okuDugmesi.focus({ preventScroll: true });   // Klavye odağı açılan yüze geçsin
+  }
+
+  on.addEventListener("click", paketiAc);
+  // Gerçek <button> öğeleri Enter ve Boşluk tuşuyla kendiliğinden çalışır.
+  // Bizim ön yüzümüz bir <div> olduğu için bunu kendimiz ekliyoruz.
+  on.addEventListener("keydown", function (olay) {
+    if (olay.key === "Enter" || olay.key === " ") {
+      olay.preventDefault();               // Boşluk tuşu sayfayı aşağı kaydırmasın
+      paketiAc();
+    }
+  });
+
+  return kart;
+}

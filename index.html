@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <!-- tema.js: Kayıtlı karanlık modu sayfa çizilmeden önce uygular (Ders 8) -->
+  <script src="js/tema.js"></script>
 </head>
 <body>
   <header class="ust-bilgi">
@@ -43,15 +45,17 @@
 
     <section class="ruh-halleri" aria-labelledby="ruh-hali-baslik">
       <h2 id="ruh-hali-baslik">Bugün nasıl hissediyorsun?</h2>
+      <p class="durum" id="ruh-hali-durumu" aria-live="polite"></p>
       <div class="ruh-hali-listesi" id="ruh-hali-listesi">
-        <!-- Kartlar JavaScript ile data/moods.json dosyasından oluşturulacak (Ders 9) -->
+        <!-- Kartlar js/anasayfa.js ile data/moods.json dosyasından oluşturulur -->
       </div>
     </section>
 
     <section class="gunun-randevusu" aria-labelledby="gunun-randevusu-baslik">
       <h2 id="gunun-randevusu-baslik">Günün kör randevusu</h2>
-      <div id="gunun-kitabi">
-        <!-- Günün kitabı JavaScript ile Open Library'den gelecek (Ders 10) -->
+      <p class="durum" id="gunun-durumu" aria-live="polite"></p>
+      <div class="gunun-kitabi" id="gunun-kitabi">
+        <!-- Günün kitabı js/anasayfa.js ile Open Library'den gelir -->
       </div>
     </section>
   </main>
@@ -62,5 +66,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/anasayfa.js"></script>
 </body>
 </html>

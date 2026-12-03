@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <!-- tema.js: Kayıtlı karanlık modu sayfa çizilmeden önce uygular (Ders 8) -->
+  <script src="js/tema.js"></script>
 </head>
 <body>
   <header class="ust-bilgi">
@@ -46,7 +48,7 @@
           <label for="ruh-hali-secimi">Ruh hali</label>
           <select id="ruh-hali-secimi" name="ruhHali">
             <option value="">Bir ruh hali seç</option>
-            <!-- Seçenekler JavaScript ile data/moods.json dosyasından eklenecek (Ders 9) -->
+            <!-- Seçenekler js/randevu.js ile data/moods.json dosyasından eklenir -->
           </select>
         </div>
 
@@ -64,7 +66,7 @@
     <section aria-labelledby="paketler-baslik">
       <h2 id="paketler-baslik">Paketler</h2>
       <div class="paket-listesi" id="paket-listesi">
-        <!-- Kitap paketleri JavaScript ile Open Library'den oluşturulacak (Ders 10) -->
+        <!-- Kitap paketleri js/randevu.js ile Open Library'den oluşturulur -->
       </div>
     </section>
   </main>
@@ -75,5 +77,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/randevu.js"></script>
 </body>
 </html>
