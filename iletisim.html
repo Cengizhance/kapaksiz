@@ -45,7 +45,7 @@
       <h2 id="form-baslik">Öneri formu</h2>
 
       <!-- Doğrulama nitelikleri (required, minlength, type="email") tarayıcıya kuralları söyler.
-           Ders 13'te JavaScript ile kendi hata mesajlarımızı alanların yanında göstereceğiz. -->
+           js/iletisim.js bu kuralları okuyup kendi Türkçe hata mesajlarını alanların altında gösterir. -->
       <form class="oneri-formu" id="oneri-formu">
         <div class="form-alani">
           <label for="ad">Adın</label>
@@ -91,7 +91,7 @@
       </form>
 
       <!-- Başarılı gönderimde JavaScript bu mesajı gösterecek. hidden: Başlangıçta gizli. -->
-      <p class="basari-mesaji" id="basari-mesaji" role="status" hidden></p>
+      <p class="basari-mesaji" id="basari-mesaji" role="status" tabindex="-1" hidden></p>
     </section>
   </main>
 
@@ -101,5 +101,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/iletisim.js"></script>
 </body>
 </html>

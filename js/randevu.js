@@ -2,19 +2,22 @@
 // Kapaksız - kör randevu sayfasına özel kodlar (randevu.html)
 // 1. Ruh hali seçeneklerini moods.json'dan doldurma
 // 2. Seçilen ruh haline göre Open Library'den paketleri getirme  (Ders 10)
-// 3. Arama                                                        (Ders 11)
+// 3. İlk cümlede arama                                           (Ders 11)
 //
 // main.js'teki fonksiyonları kullanır: ruhHalleriniGetir, durumGoster,
 // kitaplariGetir, karistir, kitapKartiOlustur, ogeOlustur
 // =========================================================
 
 const ruhHaliSecimi = document.querySelector("#ruh-hali-secimi");
+const aramaKutusu = document.querySelector("#arama-kutusu");
 const durumMesaji = document.querySelector("#durum-mesaji");
 const paketListesi = document.querySelector("#paket-listesi");
 const filtreFormu = document.querySelector("#filtre-formu");
 
 const PAKET_SAYISI = 12;      // Bir seferde gösterilecek en fazla paket
 let ruhHalleri = [];          // moods.json'dan gelen liste (let: sonra değeri değişecek)
+let aktifRuhHali = null;      // Şu an seçili ruh hali
+let yuklenenKitaplar = [];    // Seçili ruh hali için API'den gelen (karıştırılmış) bütün kitaplar
 let sonIstekNo = 0;           // Üst üste seçim yapılırsa eski cevap yenisinin üstüne yazmasın
 
 
@@ -38,10 +41,12 @@ function ruhHaliniBul(id) {
 
 
 // ---------------------------------------------------------
-// 2. Paketleri getirme ve gösterme
+// 2. Paketleri getirme
 // ---------------------------------------------------------
 async function paketleriYukle(ruhHali) {
   const buIstekNo = ++sonIstekNo;           // Bu isteğe bir sıra numarası ver
+  aktifRuhHali = ruhHali;
+  yuklenenKitaplar = [];
 
   // replaceChildren(): İçindeki bütün eski kartları siler.
   paketListesi.replaceChildren();
@@ -55,24 +60,58 @@ async function paketleriYukle(ruhHali) {
       return;
     }
 
-    if (kitaplar.length === 0) {
-      durumGoster(durumMesaji, "Bu ruh hali için şu an paket bulunamadı. Başka birini dene.");
-      return;
-    }
-
-    // Karıştırıp ilk 12 tanesini al: Her seferinde farklı paketler.
-    const secilenler = karistir(kitaplar).slice(0, PAKET_SAYISI);
-    secilenler.forEach(function (kitap) {
-      paketListesi.appendChild(kitapKartiOlustur(kitap, [ruhHali.baslik, kitap.yil]));
-    });
-
-    durumGoster(durumMesaji, "");
+    // Karıştırıp sakla: Arama yapılınca bu listenin içinde arayacağız.
+    yuklenenKitaplar = karistir(kitaplar);
+    paketleriGoster();
   } catch (hata) {
     if (buIstekNo !== sonIstekNo) {
       return;
     }
     durumGoster(durumMesaji, "Paketler getirilemedi. İnternet bağlantını kontrol edip tekrar dene.", true);
     console.error(hata);
+  }
+}
+
+
+// ---------------------------------------------------------
+// 3. Gösterme ve arama
+// ---------------------------------------------------------
+
+// Yüklenen kitapları arama kutusundaki metne göre süzer ve ilk 12 tanesini gösterir.
+// Hem paketler ilk geldiğinde hem de arama kutusuna her harf yazıldığında çalışır.
+function paketleriGoster() {
+  // trim: Baştaki ve sondaki boşlukları atar. toLocaleLowerCase: Küçük harfe çevirir,
+  // böylece "Night" yazan da "night" yazan da aynı sonucu bulur.
+  const aranan = aramaKutusu.value.trim().toLocaleLowerCase("en");
+
+  // Arama kutusu boşsa hepsi, doluysa sadece ilk cümlesinde aranan metin geçenler.
+  const eslesenler = yuklenenKitaplar.filter(function (kitap) {
+    return kitap.ilkCumle.toLocaleLowerCase("en").includes(aranan);
+  });
+
+  paketListesi.replaceChildren();
+
+  if (yuklenenKitaplar.length === 0) {
+    durumGoster(durumMesaji, "Bu ruh hali için şu an paket bulunamadı. Başka birini dene.");
+    return;
+  }
+
+  if (eslesenler.length === 0) {
+    // Kullanıcının yazdığı metni ekrana yazıyoruz: textContent kullanan durumGoster
+    // sayesinde biri arama kutusuna HTML kodu yazsa bile çalışmaz, düz metin görünür.
+    durumGoster(durumMesaji, "İlk cümlesinde “" + aramaKutusu.value.trim() + "” geçen bir paket bulunamadı.");
+    return;
+  }
+
+  eslesenler.slice(0, PAKET_SAYISI).forEach(function (kitap) {
+    paketListesi.appendChild(kitapKartiOlustur(kitap, [aktifRuhHali.baslik, kitap.yil]));
+  });
+
+  // Arama yapılıyorsa kaç sonuç bulunduğunu söyle, yapılmıyorsa mesajı temizle.
+  if (aranan) {
+    durumGoster(durumMesaji, eslesenler.length + " paketin ilk cümlesinde “" + aramaKutusu.value.trim() + "” geçiyor.");
+  } else {
+    durumGoster(durumMesaji, "");
   }
 }
 
@@ -85,8 +124,22 @@ ruhHaliSecimi.addEventListener("change", function () {
     history.replaceState(null, "", "?ruh=" + encodeURIComponent(ruhHali.id));
     paketleriYukle(ruhHali);
   } else {
+    aktifRuhHali = null;
+    yuklenenKitaplar = [];
     paketListesi.replaceChildren();
     durumGoster(durumMesaji, "Paketleri görmek için bir ruh hali seç.");
+  }
+});
+
+// Olay: input. Arama kutusuna her harf yazıldığında ya da silindiğinde çalışır.
+// (change olayı ise ancak kutudan çıkınca çalışırdı; anlık sonuç için input kullanıyoruz.)
+aramaKutusu.addEventListener("input", function () {
+  if (!aktifRuhHali) {
+    durumGoster(durumMesaji, "Önce bir ruh hali seç, sonra paketlerin ilk cümlelerinde arama yapabilirsin.");
+    return;
+  }
+  if (yuklenenKitaplar.length > 0) {
+    paketleriGoster();
   }
 });
 

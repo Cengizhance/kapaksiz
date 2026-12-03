@@ -6,6 +6,7 @@
 // 2. Karanlık mod            (Ders 8)
 // 3. Veri yardımcıları       (Ders 9-10)
 // 4. Kitap kartı (paket)     (Ders 10)
+// 5. Pasaport kayıtları      (Ders 12)
 //
 // Bu dosya her sayfanın en sonunda yüklenir. O anda HTML'in
 // tamamı hazır olduğu için öğeleri hemen bulabiliriz.
@@ -280,7 +281,24 @@ function kitapKartiOlustur(kitap, etiketler) {
 
   const okuDugmesi = ogeOlustur("button", "dugme", "Okudum, mühürle");
   okuDugmesi.type = "button";
-  okuDugmesi.classList.add("okudum-dugmesi");   // Ders 12'de pasaporta kaydetme bu düğmeye bağlanacak
+  okuDugmesi.classList.add("okudum-dugmesi");
+
+  // Düğmeyi "mühürlendi" hâline getiren küçük yardımcı.
+  function dugmeyiMuhurlu(metin) {
+    okuDugmesi.textContent = metin;
+    okuDugmesi.disabled = true;            // disabled: Düğme artık tıklanamaz
+  }
+
+  // Bu kitap daha önce pasaporta eklendiyse düğme baştan pasif görünsün.
+  if (pasaporttaVarMi(kitap.anahtar)) {
+    dugmeyiMuhurlu("Pasaportunda ✓");
+  }
+
+  // Tıklanınca kitabı pasaporta (localStorage) kaydet.
+  okuDugmesi.addEventListener("click", function () {
+    pasaportaEkle(kitap);
+    dugmeyiMuhurlu("Mühürlendi ✓");
+  });
 
   arka.append(
     kapak,
@@ -311,4 +329,58 @@ function kitapKartiOlustur(kitap, etiketler) {
   });
 
   return kart;
+}
+
+
+// ---------------------------------------------------------
+// 5. Pasaport kayıtları (localStorage)
+// ---------------------------------------------------------
+// localStorage sadece METİN saklayabilir. Bir diziyi saklamak için:
+//   kaydederken: JSON.stringify(dizi)  → '[{"baslik":"1984",...}]' metni
+//   okurken:     JSON.parse(metin)     → tekrar JavaScript dizisi
+const PASAPORT_ANAHTARI = "kapaksiz-pasaport";
+
+// Pasaporttaki bütün kayıtları dizi olarak döndürür. Kayıt yoksa boş dizi.
+function pasaportuOku() {
+  const metin = localStorage.getItem(PASAPORT_ANAHTARI);
+  if (!metin) {
+    return [];
+  }
+  // Kayıt bir şekilde bozulduysa (elle değiştirildiyse) JSON.parse hata fırlatır.
+  // Sitenin çökmemesi için hatayı yakalayıp boş pasaportla devam ediyoruz.
+  try {
+    const kayitlar = JSON.parse(metin);
+    return Array.isArray(kayitlar) ? kayitlar : [];
+  } catch (hata) {
+    console.error("Pasaport kaydı okunamadı:", hata);
+    return [];
+  }
+}
+
+function pasaportuKaydet(kayitlar) {
+  localStorage.setItem(PASAPORT_ANAHTARI, JSON.stringify(kayitlar));
+}
+
+// Bu kitap (benzersiz anahtarıyla) pasaportta var mı?
+// some: Dizide koşulu sağlayan en az bir eleman varsa true döner.
+function pasaporttaVarMi(anahtar) {
+  return pasaportuOku().some(function (kayit) {
+    return kayit.anahtar === anahtar;
+  });
+}
+
+// Kitabı pasaporta ekler. Aynı kitap iki kez eklenmez.
+function pasaportaEkle(kitap) {
+  if (pasaporttaVarMi(kitap.anahtar)) {
+    return;
+  }
+  const kayitlar = pasaportuOku();
+  kayitlar.push({
+    anahtar: kitap.anahtar,
+    baslik: kitap.baslik,
+    yazar: kitap.yazar,
+    // toISOString: Tarihi "2026-12-03T14:05:00.000Z" biçiminde metne çevirir; saklaması kolay.
+    tarih: new Date().toISOString()
+  });
+  pasaportuKaydet(kayitlar);
 }

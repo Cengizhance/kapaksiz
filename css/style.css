@@ -333,6 +333,19 @@ section {
   box-shadow: none;
 }
 
+/* Pasif düğme (ör. "Mühürlendi ✓"): Soluk görünür, kalkma efekti olmaz. */
+.dugme:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.dugme:disabled:hover {
+  background-color: var(--renk-vurgu);
+  border-color: var(--renk-vurgu);
+}
+
 /* İkincil düğme: Daha az önemli işler için (ör. pasaportu sıfırla). İçi boş, kenarı renkli. */
 .dugme-ikincil {
   background-color: transparent;
