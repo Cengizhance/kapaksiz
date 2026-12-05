@@ -212,7 +212,10 @@ async function turkKitaplariniGetir(ruhHaliId) {
     })
     .map(function (kitap) {
       // dil: "tr" → Bu cümle zaten Türkçe; çevrilmesin, "Makine çevirisi" notu çıkmasın.
+      // alintiMi: Bazı kitapların ilk cümlesini bulamadık; onlarda ilkCumle alanında
+      // kitabın içinden bir alıntı var (JSON'da "tur": "alinti"). Kart bunu belirtecek.
       return {
+        alintiMi: kitap.tur === "alinti",
         anahtar: kitap.anahtar,
         baslik: kitap.baslik,
         yazar: kitap.yazar,
@@ -372,7 +375,7 @@ function kitapKartiOlustur(kitap, etiketler) {
   // Düzenli ifade: ^ baş, $ son, [...] içindeki karakterlerden biri, + bir ya da daha fazla.
   const cumle = (cevrildiMi ? kitap.ilkCumleTr : kitap.ilkCumle)
     .replace(/^["“”'‘’]+|["“”'‘’]+$/g, "");
-  on.setAttribute("aria-label", "Paketi aç. İlk cümle: " + cumle);
+  on.setAttribute("aria-label", "Paketi aç. " + (kitap.alintiMi ? "Alıntı: " : "İlk cümle: ") + cumle);
 
   const alinti = ogeOlustur("blockquote", "ilk-cumle");
   const cumleParagrafi = ogeOlustur("p", null, "“" + cumle + "”");
@@ -385,6 +388,10 @@ function kitapKartiOlustur(kitap, etiketler) {
     const not = ogeOlustur("p", "ceviri-notu", "Makine çevirisi");
     not.title = "Aslı: " + kitap.ilkCumle;
     alinti.appendChild(not);
+  } else if (kitap.alintiMi) {
+    // Bu cümle kitabın ilk cümlesi değil, içinden bir alıntı. Okuyan bunu bilsin.
+    // Aynı küçük not görünüşünü (.ceviri-notu) kullanıyoruz.
+    alinti.appendChild(ogeOlustur("p", "ceviri-notu", "Kitaptan bir alıntı"));
   }
   on.appendChild(alinti);
 

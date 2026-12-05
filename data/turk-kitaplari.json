@@ -6,7 +6,10 @@
     "yil": 2008,
     "kapakId": 14657080,
     "ilkCumle": "Hayatımın en mutlu anıymış, bilmiyordum.",
-    "ruhHalleri": ["kalp-kirikligi", "nostalji"],
+    "ruhHalleri": [
+      "kalp-kirikligi",
+      "nostalji"
+    ],
     "kaynak": "https://www.fikriyat.com/galeri/edebiyat/iz-birakan-en-iyi-20-roman-giris-cumlesi/12"
   },
   {
@@ -16,7 +19,10 @@
     "yil": 1955,
     "kapakId": 859165,
     "ilkCumle": "Toros dağlarının etekleri tâ Akdeniz'den başlar.",
-    "ruhHalleri": ["uzun-yolculuk", "nostalji"],
+    "ruhHalleri": [
+      "uzun-yolculuk",
+      "nostalji"
+    ],
     "kaynak": "https://serbestiyet.com/yazarlar/yasar-kemal-de-evrene-karisirken-31912/"
   },
   {
@@ -26,7 +32,10 @@
     "yil": 1998,
     "kapakId": 12630674,
     "ilkCumle": "Şimdi bir ölüyüm ben, bir ceset, bir kuyunun dibinde.",
-    "ruhHalleri": ["yagmurlu-aksam", "dusunmek"],
+    "ruhHalleri": [
+      "yagmurlu-aksam",
+      "dusunmek"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -36,7 +45,10 @@
     "yil": 1961,
     "kapakId": 12354821,
     "ilkCumle": "Beni tanıyanlar, öyle okuma yazma işleriyle büyük bir ilgim olmadığını bilirler.",
-    "ruhHalleri": ["dusunmek", "gulmek"],
+    "ruhHalleri": [
+      "dusunmek",
+      "gulmek"
+    ],
     "kaynak": "https://www.k24kitap.org/saatleri-ayarlama-enstitusu-sahnede-menhus-ile-mubarek-arasinda-bir-karakter-karnavali-4160"
   },
   {
@@ -46,7 +58,10 @@
     "yil": 1959,
     "kapakId": 7242934,
     "ilkCumle": "Birden kaldırımlardan taşan kalabalıkta onun da olabileceği aklıma geldi.",
-    "ruhHalleri": ["dusunmek", "kalp-kirikligi"],
+    "ruhHalleri": [
+      "dusunmek",
+      "kalp-kirikligi"
+    ],
     "kaynak": "https://www.fikriyat.com/galeri/edebiyat/iz-birakan-en-iyi-20-roman-giris-cumlesi/12"
   },
   {
@@ -56,7 +71,10 @@
     "yil": 1994,
     "kapakId": 1054457,
     "ilkCumle": "Bir gün bir kitap okudum ve bütün hayatım değişti.",
-    "ruhHalleri": ["uzun-yolculuk", "baska-dunya"],
+    "ruhHalleri": [
+      "uzun-yolculuk",
+      "baska-dunya"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -65,7 +83,9 @@
     "yazar": "Nihan Kaya",
     "kapakId": 12227144,
     "ilkCumle": "Onu ilk, geçen ay gördüm.",
-    "ruhHalleri": ["kalp-kirikligi"],
+    "ruhHalleri": [
+      "kalp-kirikligi"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -75,7 +95,10 @@
     "yil": 1875,
     "kapakId": 10849772,
     "ilkCumle": "Felâtun Beyi tanır mısınız?",
-    "ruhHalleri": ["gulmek", "nostalji"],
+    "ruhHalleri": [
+      "gulmek",
+      "nostalji"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -85,7 +108,10 @@
     "yil": 2002,
     "kapakId": 12204526,
     "ilkCumle": "Hayal gücümün geniş olduğunu söylerler.",
-    "ruhHalleri": ["gulmek", "baska-dunya"],
+    "ruhHalleri": [
+      "gulmek",
+      "baska-dunya"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -94,7 +120,10 @@
     "yazar": "Hasan Ali Toptaş",
     "kapakId": 12210419,
     "ilkCumle": "İçimdeki ses uzaklara çekilmişti.",
-    "ruhHalleri": ["yagmurlu-aksam", "uykusuz-gece"],
+    "ruhHalleri": [
+      "yagmurlu-aksam",
+      "uykusuz-gece"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -104,7 +133,9 @@
     "yil": 2000,
     "kapakId": 10849232,
     "ilkCumle": "Bu cümle, yazmayı öğrendiğimin kanıtıdır.",
-    "ruhHalleri": ["uykusuz-gece"],
+    "ruhHalleri": [
+      "uykusuz-gece"
+    ],
     "kaynak": "https://www.dunyabizim.com/turk-edebiyatindan-en-etkileyici-roman-ve-hikaye-giris-cumleleri"
   },
   {
@@ -114,7 +145,79 @@
     "yil": 1956,
     "kapakId": 12305876,
     "ilkCumle": "Önü sıra sürüklediği kurşunî bulutlarla ufuktaki dağları silerek Ege Denizi'ne, ağlamaklı bir şubat akşamı iniyordu.",
-    "ruhHalleri": ["nostalji", "yagmurlu-aksam"],
+    "ruhHalleri": [
+      "nostalji",
+      "yagmurlu-aksam"
+    ],
     "kaynak": "https://www.fikriyat.com/galeri/edebiyat/iz-birakan-en-iyi-20-roman-giris-cumlesi/12"
+  },
+  {
+    "anahtar": "/works/OL11519091W",
+    "baslik": "Anayurt Oteli",
+    "yazar": "Yusuf Atılgan",
+    "yil": 1973,
+    "kapakId": 12296371,
+    "ilkCumle": "İstasyona yakın Anayurt Oteli'nin kâtibi Zebercet üç gün önce perşembe gecesi gecikmeli Ankara treniyle gelen kadının o gece kaldığı odaya girdi.",
+    "ruhHalleri": [
+      "uykusuz-gece",
+      "yagmurlu-aksam"
+    ],
+    "kaynak": "https://tr.wikiquote.org/wiki/Anayurt_Oteli"
+  },
+  {
+    "anahtar": "/works/OL24327596W",
+    "baslik": "Kürk Mantolu Madonna",
+    "yazar": "Sabahattin Ali",
+    "yil": 1943,
+    "kapakId": 10848013,
+    "tur": "alinti",
+    "ilkCumle": "Ne kadar çok insanı seversek, asıl sevdiğimiz bir tek kişiyi de o kadar çok ve kuvvetli severiz. Aşk dağıldıkça azalan bir şey değildir.",
+    "ruhHalleri": [
+      "kalp-kirikligi",
+      "nostalji"
+    ],
+    "kaynak": "https://tr.wikiquote.org/wiki/K%C3%BCrk_Mantolu_Madonna"
+  },
+  {
+    "anahtar": "/works/OL42842203W",
+    "baslik": "Tutunamayanlar",
+    "yazar": "Oğuz Atay",
+    "yil": 1972,
+    "kapakId": 14857564,
+    "tur": "alinti",
+    "ilkCumle": "Dünyada bir tane kahraman bulunmalı. Tek başına yaşayanlara cesaret vermek için.",
+    "ruhHalleri": [
+      "dusunmek",
+      "gulmek"
+    ],
+    "kaynak": "https://tr.wikiquote.org/wiki/Tutunamayanlar"
+  },
+  {
+    "anahtar": "/works/OL22107898W",
+    "baslik": "Çalıkuşu",
+    "yazar": "Reşat Nuri Güntekin",
+    "yil": 1922,
+    "kapakId": 10441700,
+    "tur": "alinti",
+    "ilkCumle": "Ne arsız gönlüm var benim? Etrafımdaki insanları ne kadar çabuk seviyorum.",
+    "ruhHalleri": [
+      "kalp-kirikligi",
+      "nostalji"
+    ],
+    "kaynak": "https://tr.wikiquote.org/wiki/%C3%87al%C4%B1ku%C5%9Fu"
+  },
+  {
+    "anahtar": "/works/OL24326548W",
+    "baslik": "Aşk-ı Memnu",
+    "yazar": "Halit Ziya Uşaklıgil",
+    "yil": 1900,
+    "kapakId": 10846673,
+    "tur": "alinti",
+    "ilkCumle": "Aşkta kalp, sessizliğe bürünüp de aklın çalışması başlarsa o aşk, hasta bir çocuğa benzerdi.",
+    "ruhHalleri": [
+      "kalp-kirikligi",
+      "nostalji"
+    ],
+    "kaynak": "https://tr.wikiquote.org/wiki/A%C5%9Fk-%C4%B1_Memnu"
   }
 ]
