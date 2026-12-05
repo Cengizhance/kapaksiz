@@ -18,7 +18,7 @@ Amaç, kitabı kapağına ya da ününe göre değil, yazısına göre seçmeyi 
 | Sayfa | İçerik |
 | --- | --- |
 | `index.html`: Ana Sayfa | Karşılama bölümü, 8 ruh hali kartı (`data/moods.json`'dan gelir), her gün değişen "günün kör randevusu" |
-| `randevu.html`: Kör Randevu | Ruh hali seçimi, ilk cümlede arama, Open Library'den gelen 12 paket. Paketler tıklayınca ya da Enter/Boşluk ile döner. |
+| `randevu.html`: Kör Randevu | Ruh hali seçimi, ilk cümlede arama, Open Library'den gelen 12 paket. Paketler tıklayınca ya da Enter/Boşluk ile döner; açık paketin boş yerine ya da "↺ Alıntıya dön" düğmesine basınca tekrar ilk cümleye döner. |
 | `pasaport.html`: Pasaportum | Mühürlenen kitaplar, yıllık hedef formu ve ilerleme çubuğu, pasaportu sıfırlama |
 | `iletisim.html`: Kitap Öner | JavaScript ile doğrulanan kitap öneri formu |
 
@@ -37,6 +37,7 @@ kapaksiz/
 ├── js/pasaport.js       Pasaport sayfasına özel kod
 ├── js/iletisim.js       Form doğrulama
 ├── data/moods.json      8 ruh hali ve Open Library konuları
+├── data/turk-kitaplari.json  Türk yazarların kitapları ve gerçek Türkçe ilk cümleleri
 └── img/                 paket.svg ve ekran görüntüleri
 ```
 
@@ -63,30 +64,30 @@ Satır numaraları teslim anındaki koda göredir.
 | `:root` değişkenleri | 24 (karanlık mod renkleri 52, `:root[data-tema="karanlik"]`) |
 | Flexbox | 88 (`body`), üst bilgi, menü ve form alanları |
 | Grid | 389 (kart ızgaraları), 395 (2 sütun) |
-| En az 2 kırılma noktası | 753 (`min-width: 600px`), 785 (`min-width: 900px`) |
+| En az 2 kırılma noktası | 762 (`min-width: 600px`), 794 (`min-width: 900px`) |
 | Mobilde açılıp kapanan menü | 233 (`.ana-menu` kapalı), 241 (`.ana-menu.acik`) |
-| Transition / animasyon | 95 (`transition`), 494 (3B kart çevirme), 605 (`@keyframes muhur-bas`) |
+| Transition / animasyon | 95 (`transition`), 494 (3B kart çevirme), 616 (`@keyframes muhur-bas`) |
 | `:hover` / `:focus` | 121 (`:hover`), 132 (`:focus-visible`) |
-| Hareket azaltma tercihi | 820 (`prefers-reduced-motion`) |
+| Hareket azaltma tercihi | 829 (`prefers-reduced-motion`) |
 
 ### JavaScript: DOM
 
 | Gereksinim | Nerede |
 | --- | --- |
 | Harici `.js`, satır içi olay yok | Bütün kod `js/` klasöründe. HTML'de hiç `onclick` vb. yok. |
-| `addEventListener` ile en az 3 farklı olay | `click` `main.js:47`, `keydown` `main.js:56`, `change` `randevu.js:119`, `input` `randevu.js:136`, `submit` `iletisim.js:84` |
-| `createElement` ile dinamik öğeler | `main.js:235` (`ogeOlustur` yardımcısı), `main.js:247` (`kitapKartiOlustur`), `anasayfa.js:25` (ruh hali kartı), `pasaport.js:32` (mühür) |
-| Arama / filtre | `randevu.js:82` (`paketleriGoster`): yüklenen kitapları `filter` + `includes` ile ilk cümlede süzer (`:88-90`). Ruh hali seçimi de API'den gelen kitapları konuya göre filtreler. |
+| `addEventListener` ile en az 3 farklı olay | `click` `main.js:47`, `keydown` `main.js:56`, `change` `randevu.js:151`, `input` `randevu.js:168`, `submit` `iletisim.js:84` |
+| `createElement` ile dinamik öğeler | `main.js:346` (`ogeOlustur` yardımcısı), `main.js:358` (`kitapKartiOlustur`), `anasayfa.js:25` (ruh hali kartı), `pasaport.js:32` (mühür) |
+| Arama / filtre | `randevu.js:111` (`paketleriGoster`): yüklenen paketleri `filter` + `includes` ile Türkçe ilk cümlede süzer (`:119-122`). Ruh hali seçimi de API'den gelen kitapları konuya göre filtreler. |
 | `classList` | `main.js:36` (menü `toggle`), `main.js:142` (hata durumu), `iletisim.js:70` (`.hatali`) |
 
 ### JavaScript: veri
 
 | Gereksinim | Nerede |
 | --- | --- |
-| `fetch` + `async/await` | `main.js:122` (`ruhHalleriniGetir`), `main.js:151` (`kitaplariGetir`). `yanit.ok` kontrolü `main.js:128`. |
-| Yükleniyor durumu | `randevu.js:53` ("paketler hazırlanıyor..."), ortak fonksiyon `durumGoster` `main.js:140` |
-| Hata durumu | `try/catch` ile `randevu.js:66-70`, `anasayfa.js:54`, `anasayfa.js:93` |
-| `localStorage` | Tema: `tema.js:12`, `main.js:112`. Pasaport: `main.js:352` (okuma, `JSON.parse`), `main.js:361` (yazma). Yıllık hedef: `pasaport.js:114`. |
+| `fetch` + `async/await` | `main.js:122` (`ruhHalleriniGetir`), `main.js:151` (`kitaplariGetir`), `main.js:202` (`turkKitaplariniGetir`), `main.js:283` (`turkceyeCevir`). `yanit.ok` kontrolü `main.js:129`. |
+| Yükleniyor durumu | `randevu.js:53` ("paketler hazırlanıyor..."), `randevu.js:81` ("Türkçeye çevriliyor..."), ortak fonksiyon `durumGoster` `main.js:140` |
+| Hata durumu | `try/catch` ile `randevu.js:95-99`, `anasayfa.js:54`, `anasayfa.js:94`. Çeviri servisi çalışmazsa paketler İngilizce aslıyla gelir ve kullanıcıya söylenir (`main.js:321`, `randevu.js:93`). |
+| `localStorage` | Tema: `tema.js:12`, `main.js:112`. Pasaport: `main.js:493` (okuma, `JSON.parse`), `main.js:514` (yazma). Çeviri önbelleği: `main.js:328`. Yıllık hedef: `pasaport.js:114`. |
 
 ### JavaScript: form (`js/iletisim.js`)
 
@@ -99,15 +100,17 @@ Satır numaraları teslim anındaki koda göredir.
 
 ### Güvenlik
 
-- Kullanıcıdan ya da API'den gelen bütün metinler `textContent` ile yazılıyor (`main.js:240`, `iletisim.js:67`). Projede hiç `innerHTML` kullanılmadı.
+- Kullanıcıdan ya da API'den gelen bütün metinler `textContent` ile yazılıyor (`main.js:351`, `iletisim.js:67`). Projede hiç `innerHTML` kullanılmadı.
 - Arama kutusuna ya da forma `<img src=x onerror=alert(1)>` yazıldığında kod çalışmıyor, düz metin olarak görünüyor. Bu tarayıcıda denendi.
-- API anahtarı yok. Open Library anahtarsız çalışıyor.
+- API anahtarı yok. Open Library de MyMemory de anahtarsız çalışıyor.
 
 ### Kod yönetimi
 
 `css/`, `js/`, `img/` klasörleri ayrı. Proje GitHub'da, her ders ayrı ve Türkçe açıklamalı bir commit olarak gönderildi.
 
-## Kullanılan API: Open Library
+## Kullanılan API'ler
+
+### Open Library
 
 Anahtar gerektirmeyen, ücretsiz bir kitap veritabanı.
 
@@ -115,7 +118,21 @@ Anahtar gerektirmeyen, ücretsiz bir kitap veritabanı.
   Her ruh haline bir konu (subject) karşılık geliyor (`data/moods.json`), ör. "Yağmurlu bir akşam" → `mystery`.
 - **Kapak:** `https://covers.openlibrary.org/b/id/{cover_i}-M.jpg`
 
-Bazı kitaplarda ilk cümle yok ya da başka dilde. Bunlar `main.js:203` (`ilkCumleUygunMu`) ile ayıklanıyor. Kalan kitaplar Fisher-Yates yöntemiyle karıştırılıyor (`main.js:212`), böylece her girişte farklı paketler çıkıyor.
+Bazı kitaplarda ilk cümle yok ya da başka dilde. Bunlar `main.js:232` (`ilkCumleUygunMu`) ile ayıklanıyor. Kalan kitaplar Fisher-Yates yöntemiyle karıştırılıyor (`main.js:241`), böylece her girişte farklı paketler çıkıyor.
+
+### Türk kitapları (`data/turk-kitaplari.json`)
+
+Open Library'de Türk yazarların kitapları ve kapakları var, ama ilk cümleleri kayıtlı değil (30 Türk yazar tarandı; neredeyse hiçbirinde yok). Bu yüzden Türk kitapları kendi JSON dosyamızda, gerçek Türkçe ilk cümleleriyle tutuluyor ve ilgili ruh halinin paketlerine karıştırılıyor (`main.js:202`, `randevu.js:65-77`). Kapakları yine Open Library'den geliyor.
+
+Şu an 12 roman var (Tanpınar, Yusuf Atılgan, Orhan Pamuk, Yaşar Kemal, Kemal Tahir, Ahmet Mithat, Elif Şafak, Hasan Ali Toptaş, Hakan Günday, Nihan Kaya). İlk cümleler ezberden yazılmadı: romanların giriş cümlelerini derleyen yayınlardan alındı ve her kaydın `kaynak` alanında nereden alındığı yazıyor.
+
+### MyMemory çeviri servisi
+
+Open Library'deki ilk cümleler neredeyse hep İngilizce; Türkçe ilk cümlesi olan kitap çok az. Bu yüzden gösterilecek 12 paketin İngilizce ilk cümlesi anahtarsız MyMemory servisiyle Türkçeye çevriliyor (`main.js:252-330`).
+
+- **Adres:** `https://api.mymemory.translated.net/get?langpair=en|tr&q=...`
+- Paketin üstünde "Makine çevirisi" notu var; üstüne gelince İngilizce aslı görünüyor.
+- Servisin anahtarsız kullanımda günlük bir sınırı var (yaklaşık 5000 karakter). Bu yüzden her çeviri `localStorage`'da saklanıyor ve aynı cümle bir daha çevrilmiyor. Sınır dolarsa paketler İngilizce aslıyla gösteriliyor.
 
 ## Ekran görüntüleri
 

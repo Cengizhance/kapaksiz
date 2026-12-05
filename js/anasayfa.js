@@ -4,7 +4,7 @@
 // 2. Günün kör randevusu: Open Library'den bir paket            (Ders 10)
 //
 // main.js'teki fonksiyonları kullanır: ruhHalleriniGetir, durumGoster,
-// kitaplariGetir, kitapKartiOlustur, ogeOlustur
+// kitaplariGetir, kitaplariCevir, kitapKartiOlustur, ogeOlustur
 // =========================================================
 
 const ruhHaliListesi = document.querySelector("#ruh-hali-listesi");
@@ -87,6 +87,7 @@ async function gununRandevusunuGoster(ruhHalleri) {
     }
 
     const kitap = kitaplar[gun % kitaplar.length];
+    await kitaplariCevir([kitap]);           // İlk cümlesini Türkçeye çevir (main.js)
     gununKitabi.appendChild(kitapKartiOlustur(kitap, [ruhHali.baslik, kitap.yil]));
     durumGoster(gununDurumu, "");
   } catch (hata) {

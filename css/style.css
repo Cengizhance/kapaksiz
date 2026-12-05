@@ -530,6 +530,15 @@ section {
   margin: 0;
 }
 
+/* İlk cümlenin altındaki küçük "Makine çevirisi" notu */
+.ilk-cumle .ceviri-notu {
+  margin-top: 0.5rem;
+  color: var(--renk-soluk);
+  font-size: 0.75rem;
+  font-style: normal;
+  text-align: right;
+}
+
 .etiketler {
   position: relative;
   display: flex;
@@ -577,6 +586,29 @@ section {
 .kart-yazar {
   margin: 0;
   color: var(--renk-soluk);
+}
+
+/* Açık paketin boş yerine tıklayınca kapandığını fare imleci de belli etsin */
+.kitap-karti.acik .kart-arka {
+  cursor: pointer;
+}
+
+/* "↺ Alıntıya dön": Düğme ama göze batmasın, bağlantı gibi dursun */
+.kart-kapat-dugmesi {
+  padding: 0.25rem 0.5rem;
+  border: none;
+  background: none;
+  color: var(--renk-soluk);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color var(--gecis);
+}
+
+.kart-kapat-dugmesi:hover,
+.kart-kapat-dugmesi:focus-visible {
+  color: var(--renk-vurgu);
 }
 
 
