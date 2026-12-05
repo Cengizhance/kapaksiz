@@ -1,10 +1,10 @@
 // =========================================================
 // Kapaksız - ana sayfaya özel kodlar (index.html)
 // 1. Ruh hali kartları: data/moods.json'dan okunup oluşturulur  (Ders 9)
-// 2. Günün kör randevusu: Open Library'den bir paket            (Ders 10)
+// 2. Günün kör randevusu: Türk romanlarından bir paket           (Ders 10)
 //
 // main.js'teki fonksiyonları kullanır: ruhHalleriniGetir, durumGoster,
-// kitaplariGetir, kitaplariCevir, kitapKartiOlustur, ogeOlustur
+// turkKitaplariniGetir, kitapKartiOlustur, ogeOlustur
 // =========================================================
 
 const ruhHaliListesi = document.querySelector("#ruh-hali-listesi");
@@ -80,14 +80,15 @@ async function gununRandevusunuGoster(ruhHalleri) {
 
   durumGoster(gununDurumu, "Bugünün paketi hazırlanıyor...");
   try {
-    const kitaplar = await kitaplariGetir(ruhHali.konu);
+    // Günün randevusu her zaman bir Türk romanı: Cümlesi zaten Türkçe,
+    // çeviri servisine bağlı değil (main.js: turkKitaplariniGetir).
+    const kitaplar = await turkKitaplariniGetir(ruhHali.id);
     if (kitaplar.length === 0) {
       durumGoster(gununDurumu, "Bugün paketlenecek kitap bulunamadı. Yarın tekrar uğra!");
       return;
     }
 
     const kitap = kitaplar[gun % kitaplar.length];
-    await kitaplariCevir([kitap]);           // İlk cümlesini Türkçeye çevir (main.js)
     gununKitabi.appendChild(kitapKartiOlustur(kitap, [ruhHali.baslik, kitap.yil]));
     durumGoster(gununDurumu, "");
   } catch (hata) {

@@ -5,7 +5,7 @@
 // 3. İlk cümlede arama                                           (Ders 11)
 //
 // main.js'teki fonksiyonları kullanır: ruhHalleriniGetir, durumGoster,
-// kitaplariGetir, kitaplariCevir, karistir, kitapKartiOlustur, ogeOlustur
+// turkKitaplariniGetir, kitaplariGetir, kitaplariCevir, karistir, kitapKartiOlustur, ogeOlustur
 // =========================================================
 
 const ruhHaliSecimi = document.querySelector("#ruh-hali-secimi");
@@ -53,15 +53,9 @@ async function paketleriYukle(ruhHali) {
   durumGoster(durumMesaji, "“" + ruhHali.baslik + "” için paketler hazırlanıyor...");
 
   try {
-    const kitaplar = await kitaplariGetir(ruhHali.konu);
-
-    // Bu cevap gelene kadar kullanıcı başka bir ruh hali seçtiyse, bu eski cevabı yok say.
-    if (buIstekNo !== sonIstekNo) {
-      return;
-    }
-
-    // Bu ruh haline uygun Türk kitapları (kendi dosyamızdan). Dosya okunamazsa
-    // sayfa bozulmasın, sadece Open Library kitaplarıyla devam edilsin.
+    // İki kaynağımız var. Biri çalışmasa bile öbürüyle devam edebilmek için
+    // ikisini ayrı ayrı try/catch içinde istiyoruz.
+    // 1) Türk kitapları (kendi dosyamız): Cümleleri zaten Türkçe.
     let turkKitaplari = [];
     try {
       turkKitaplari = await turkKitaplariniGetir(ruhHali.id);
@@ -69,29 +63,52 @@ async function paketleriYukle(ruhHali) {
       console.error(hata);
     }
 
-    // Önce Türk kitapları, kalan yerler Open Library'den karıştırılmış kitaplarla dolsun.
-    // Toplam 12 paket olsun, sonra hepsini bir kez daha karıştıralım ki
-    // Türk kitapları hep en başta durmasın.
-    // ... (spread): Dizinin elemanlarını tek tek yeni dizinin içine açar.
-    const bosYer = PAKET_SAYISI - turkKitaplari.length;
-    const secilenler = karistir([...turkKitaplari, ...karistir(kitaplar).slice(0, bosYer)]);
-    // Not: Çeviri servisinin günlük sınırı olduğu için bütün kitapları değil,
-    // sadece gösterilecek 12 paketi çeviriyoruz.
-
-    durumGoster(durumMesaji, "İlk cümleler Türkçeye çevriliyor...");
-    const cevrilemeyen = await kitaplariCevir(secilenler);
-    if (buIstekNo !== sonIstekNo) {
-      return;                               // Çeviri sürerken başka ruh hali seçildiyse bırak
+    // 2) Open Library: Cümleleri İngilizce, çevrilmeleri gerekiyor.
+    let apiKitaplari = [];
+    try {
+      apiKitaplari = await kitaplariGetir(ruhHali.konu);
+    } catch (hata) {
+      console.error(hata);
     }
+
+    // Bu cevaplar gelene kadar kullanıcı başka bir ruh hali seçtiyse, bu eski cevabı yok say.
+    if (buIstekNo !== sonIstekNo) {
+      return;
+    }
+
+    // İkisi de boş geldiyse gösterecek bir şey yok: catch bloğundaki hata mesajına git.
+    if (turkKitaplari.length === 0 && apiKitaplari.length === 0) {
+      throw new Error("Hiçbir kaynaktan kitap gelmedi");
+    }
+
+    // Önce Türk kitapları (karıştırılıp en fazla 12 tane), kalan yerler
+    // Open Library'den karıştırılmış kitaplarla dolsun.
+    // Math.max(0, ...): Türk kitabı 12'den fazlaysa boş yer eksi çıkmasın, 0 olsun.
+    const turkSecilenler = karistir(turkKitaplari).slice(0, PAKET_SAYISI);
+    const bosYer = Math.max(0, PAKET_SAYISI - turkSecilenler.length);
+    const apiSecilenler = karistir(apiKitaplari).slice(0, bosYer);
+
+    // Not: Çeviri servisinin günlük sınırı olduğu için bütün kitapları değil,
+    // sadece gösterilecek paketleri çeviriyoruz.
+    if (apiSecilenler.length > 0) {
+      durumGoster(durumMesaji, "İlk cümleler Türkçeye çevriliyor...");
+      await kitaplariCevir(apiSecilenler);
+      if (buIstekNo !== sonIstekNo) {
+        return;                             // Çeviri sürerken başka ruh hali seçildiyse bırak
+      }
+    }
+
+    // Kural: Sitede İngilizce cümle görünmez. Çevrilemeyen (ör. günlük sınır dolduğu için)
+    // Open Library kitabı listeden çıkarılır; o paket hiç gösterilmez.
+    const cevrilenler = apiSecilenler.filter(function (kitap) {
+      return Boolean(kitap.ilkCumleTr);
+    });
 
     // Sakla: Arama yapılınca bu listenin içinde arayacağız.
-    yuklenenKitaplar = secilenler;
+    // Hepsini bir kez daha karıştır ki Türk kitapları hep en başta durmasın.
+    // ... (spread): Dizinin elemanlarını tek tek yeni dizinin içine açar.
+    yuklenenKitaplar = karistir([...turkSecilenler, ...cevrilenler]);
     paketleriGoster();
-
-    // Bazı cümleler çevrilemediyse (ör. günlük sınır dolduysa) kullanıcı nedenini bilsin.
-    if (cevrilemeyen > 0 && !aramaKutusu.value.trim()) {
-      durumGoster(durumMesaji, cevrilemeyen + " paketin ilk cümlesi şu an çevrilemedi, İngilizce aslıyla gösteriliyor.");
-    }
   } catch (hata) {
     if (buIstekNo !== sonIstekNo) {
       return;

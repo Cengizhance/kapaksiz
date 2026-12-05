@@ -75,9 +75,9 @@ Satır numaraları teslim anındaki koda göredir.
 | Gereksinim | Nerede |
 | --- | --- |
 | Harici `.js`, satır içi olay yok | Bütün kod `js/` klasöründe. HTML'de hiç `onclick` vb. yok. |
-| `addEventListener` ile en az 3 farklı olay | `click` `main.js:47`, `keydown` `main.js:56`, `change` `randevu.js:151`, `input` `randevu.js:168`, `submit` `iletisim.js:84` |
+| `addEventListener` ile en az 3 farklı olay | `click` `main.js:47`, `keydown` `main.js:56`, `change` `randevu.js:168`, `input` `randevu.js:185`, `submit` `iletisim.js:84` |
 | `createElement` ile dinamik öğeler | `main.js:349` (`ogeOlustur` yardımcısı), `main.js:361` (`kitapKartiOlustur`), `anasayfa.js:25` (ruh hali kartı), `pasaport.js:32` (mühür) |
-| Arama / filtre | `randevu.js:111` (`paketleriGoster`): yüklenen paketleri `filter` + `includes` ile Türkçe ilk cümlede süzer (`:119-122`). Ruh hali seçimi de API'den gelen kitapları konuya göre filtreler. |
+| Arama / filtre | `randevu.js:128` (`paketleriGoster`): yüklenen paketleri `filter` + `includes` ile Türkçe ilk cümlede süzer (`:136-139`). Ruh hali seçimi de API'den gelen kitapları konuya göre filtreler. |
 | `classList` | `main.js:36` (menü `toggle`), `main.js:142` (hata durumu), `iletisim.js:70` (`.hatali`) |
 
 ### JavaScript: veri
@@ -85,8 +85,8 @@ Satır numaraları teslim anındaki koda göredir.
 | Gereksinim | Nerede |
 | --- | --- |
 | `fetch` + `async/await` | `main.js:122` (`ruhHalleriniGetir`), `main.js:151` (`kitaplariGetir`), `main.js:202` (`turkKitaplariniGetir`), `main.js:286` (`turkceyeCevir`). `yanit.ok` kontrolü `main.js:129`. |
-| Yükleniyor durumu | `randevu.js:53` ("paketler hazırlanıyor..."), `randevu.js:81` ("Türkçeye çevriliyor..."), ortak fonksiyon `durumGoster` `main.js:140` |
-| Hata durumu | `try/catch` ile `randevu.js:95-99`, `anasayfa.js:54`, `anasayfa.js:94`. Çeviri servisi çalışmazsa paketler İngilizce aslıyla gelir ve kullanıcıya söylenir (`main.js:324`, `randevu.js:93`). |
+| Yükleniyor durumu | `randevu.js:53` ("paketler hazırlanıyor..."), `randevu.js:94` ("Türkçeye çevriliyor..."), ortak fonksiyon `durumGoster` `main.js:140` |
+| Hata durumu | `try/catch` ile `randevu.js:58-116` (Türk kitapları ve Open Library ayrı ayrı denenir, biri çalışmazsa öbürüyle devam edilir), `anasayfa.js:54`, `anasayfa.js:95`. Çeviri servisi çalışmazsa o kitaplar hiç gösterilmez, sitede İngilizce cümle görünmez (`main.js:`, `randevu.js:101-105`). |
 | `localStorage` | Tema: `tema.js:12`, `main.js:112`. Pasaport: `main.js:512` (okuma, `JSON.parse`), `main.js:521` (yazma). Çeviri önbelleği: `main.js:331`. Yıllık hedef: `pasaport.js:114`. |
 
 ### JavaScript: form (`js/iletisim.js`)
@@ -122,12 +122,12 @@ Bazı kitaplarda ilk cümle yok ya da başka dilde. Bunlar `main.js:235` (`ilkCu
 
 ### Türk kitapları (`data/turk-kitaplari.json`)
 
-Open Library'de Türk yazarların kitapları ve kapakları var, ama ilk cümleleri kayıtlı değil (30 Türk yazar tarandı; neredeyse hiçbirinde yok). Bu yüzden Türk kitapları kendi JSON dosyamızda, gerçek Türkçe ilk cümleleriyle tutuluyor ve ilgili ruh halinin paketlerine karıştırılıyor (`main.js:202`, `randevu.js:65-77`). Kapakları yine Open Library'den geliyor.
+Open Library'de Türk yazarların kitapları ve kapakları var, ama ilk cümleleri kayıtlı değil (30 Türk yazar tarandı; neredeyse hiçbirinde yok). Bu yüzden Türk kitapları kendi JSON dosyamızda, gerçek Türkçe ilk cümleleriyle tutuluyor ve ilgili ruh halinin paketlerine karıştırılıyor (`main.js:`, `randevu.js:58-105`). Kapakları yine Open Library'den geliyor.
 
-Şu an 17 roman var (ör. Tanpınar, Sabahattin Ali, Oğuz Atay, Yusuf Atılgan, Orhan Pamuk, Yaşar Kemal, Reşat Nuri, Halit Ziya). Cümleler ezberden yazılmadı ve her kaydın `kaynak` alanında nereden alındığı yazıyor:
+Şu an 39 roman var (ör. Tanpınar, Sabahattin Ali, Oğuz Atay, Yusuf Atılgan, Orhan Pamuk, Orhan Kemal, Kemal Tahir, Yaşar Kemal, Reşat Nuri, Halit Ziya, Halide Edib, Peyami Safa, Aziz Nesin, İhsan Oktay Anar); her ruh halinde 6-14 tane. Kör Randevu'daki paketlerin çoğu ve ana sayfadaki günün randevusu bu listeden gelir. Cümleler ezberden yazılmadı ve her kaydın `kaynak` alanında nereden alındığı yazıyor:
 
 - **İlk cümleler:** Romanların giriş cümlelerini derleyen yayınlardan (Dünya Bizim, Fikriyat, K24) ve Vikisöz'den.
-- **Alıntılar:** İlk cümlesi güvenilir bir kaynakta bulunamayan 4 kitapta (Kürk Mantolu Madonna, Tutunamayanlar, Çalıkuşu, Aşk-ı Memnu) kitabın içinden bir alıntı kullanıldı. Bunlar JSON'da `"tur": "alinti"` ile işaretli ve paketin üstünde "Kitaptan bir alıntı" yazıyor. Alıntılar [Vikisöz](https://tr.wikiquote.org)'den alındı (CC BY-SA lisansı), sitenin alt bilgisinde de kaynak olarak belirtiliyor.
+- **Alıntılar:** İlk cümlesi güvenilir bir kaynakta bulunamayan 26 kitapta (ör. Kürk Mantolu Madonna, Tutunamayanlar, Çalıkuşu, Huzur, Sinekli Bakkal) kitabın içinden bir alıntı kullanıldı. Bunlar JSON'da `"tur": "alinti"` ile işaretli ve paketin üstünde "Kitaptan bir alıntı" yazıyor. Alıntılar [Vikisöz](https://tr.wikiquote.org)'den alındı (CC BY-SA lisansı), sitenin alt bilgisinde de kaynak olarak belirtiliyor.
 
 ### MyMemory çeviri servisi
 
@@ -135,7 +135,7 @@ Open Library'deki ilk cümleler neredeyse hep İngilizce; Türkçe ilk cümlesi 
 
 - **Adres:** `https://api.mymemory.translated.net/get?langpair=en|tr&q=...`
 - Paketin üstünde "Makine çevirisi" notu var; üstüne gelince İngilizce aslı görünüyor.
-- Servisin anahtarsız kullanımda günlük bir sınırı var (yaklaşık 5000 karakter). Bu yüzden her çeviri `localStorage`'da saklanıyor ve aynı cümle bir daha çevrilmiyor. Sınır dolarsa paketler İngilizce aslıyla gösteriliyor.
+- Servisin anahtarsız kullanımda günlük bir sınırı var (yaklaşık 5000 karakter). Bu yüzden her çeviri `localStorage`'da saklanıyor ve aynı cümle bir daha çevrilmiyor. Sınır dolarsa çevrilemeyen kitaplar hiç gösterilmiyor; sitede İngilizce cümle görünmüyor. Paketlerin çoğu zaten Türk romanlarından geliyor.
 
 ## Ekran görüntüleri
 
