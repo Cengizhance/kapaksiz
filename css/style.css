@@ -611,6 +611,70 @@ section {
   color: var(--renk-vurgu);
 }
 
+/* "♡ Favorilere ekle": Çerçeveli küçük düğme. Favorideyken (.favoride) içi dolar. */
+.favori-dugmesi {
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--renk-vurgu);
+  border-radius: 999px;           /* Hap şeklinde */
+  background: none;
+  color: var(--renk-vurgu);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color var(--gecis), color var(--gecis), transform var(--gecis);
+}
+
+.favori-dugmesi:hover,
+.favori-dugmesi:focus-visible {
+  transform: scale(1.05);
+}
+
+.favori-dugmesi.favoride {
+  background-color: var(--renk-vurgu);
+  color: var(--renk-dugme-metin);
+}
+
+/* --- Favori listesi (pasaport) ---
+   JS her favori için şunu üretecek:
+   <li class="favori">
+     <img class="favori-kapak"> <span class="favori-baslik"> <span class="favori-yazar">
+     <button class="favori-cikar">
+   </li> */
+.favori-listesi {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--bosluk);
+  list-style: none;
+  padding: 0;
+}
+
+.favori {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.favori-kapak {
+  width: 100%;
+  max-width: 140px;
+  aspect-ratio: 2 / 3;            /* Kitap kapağı oranı */
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.favori-baslik {
+  font-family: var(--yazi-baslik);
+  line-height: 1.2;
+}
+
+.favori-yazar {
+  font-size: 0.85rem;
+  color: var(--renk-soluk);
+}
+
 
 /* --- Mühür (pasaport) ---
    JS her okunan kitap için şunu üretecek (Ders 12):
@@ -810,6 +874,7 @@ progress {
   .ruh-hali-listesi { grid-template-columns: repeat(3, 1fr); }
   .paket-listesi    { grid-template-columns: repeat(2, 1fr); }
   .muhur-listesi    { grid-template-columns: repeat(3, 1fr); }
+  .favori-listesi   { grid-template-columns: repeat(3, 1fr); }
   .filtre-formu     { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -845,6 +910,7 @@ progress {
   .ruh-hali-listesi { grid-template-columns: repeat(4, 1fr); }
   .paket-listesi    { grid-template-columns: repeat(3, 1fr); }
   .muhur-listesi    { grid-template-columns: repeat(4, 1fr); }
+  .favori-listesi   { grid-template-columns: repeat(5, 1fr); }
 }
 
 /* Hareket azaltma: İşletim sisteminde "animasyonları azalt" ayarını açan kullanıcılar

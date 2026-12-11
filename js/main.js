@@ -441,11 +441,29 @@ function kitapKartiOlustur(kitap, etiketler) {
   const kapatDugmesi = ogeOlustur("button", "kart-kapat-dugmesi", "↺ Alıntıya dön");
   kapatDugmesi.type = "button";
 
+  // Favori düğmesi: Aç/kapa çalışır. Mühür düğmesinden farkı, tekrar tıklanınca geri alınabilmesi.
+  const favoriDugmesi = ogeOlustur("button", "favori-dugmesi", "");
+  favoriDugmesi.type = "button";
+
+  // Düğmenin yazısını ve durumunu tek yerden ayarlayan küçük fonksiyon.
+  // aria-pressed: Ekran okuyucuya bunun basılı/basılı değil durumu olan bir düğme olduğunu söyler.
+  function favoriDugmesiniGuncelle(favoride) {
+    favoriDugmesi.textContent = favoride ? "♥ Favorilerimde" : "♡ Favorilere ekle";
+    favoriDugmesi.setAttribute("aria-pressed", String(favoride));
+    favoriDugmesi.classList.toggle("favoride", favoride);   // toggle(ad, koşul): koşul true ise ekler, false ise siler
+  }
+  favoriDugmesiniGuncelle(favorideMi(kitap.anahtar));     // Sayfa açılırken eski kaydı yansıt
+
+  favoriDugmesi.addEventListener("click", function () {
+    favoriDugmesiniGuncelle(favoriyiDegistir(kitap));
+  });
+
   arka.append(
     kapak,
     ogeOlustur("h3", "kart-baslik", kitap.baslik),
     ogeOlustur("p", "kart-yazar", kitap.yazar),
     okuDugmesi,
+    favoriDugmesi,
     kapatDugmesi
   );
 
@@ -543,4 +561,57 @@ function pasaportaEkle(kitap) {
     tarih: new Date().toISOString()
   });
   pasaportuKaydet(kayitlar);
+}
+
+
+// ---------------------------------------------------------
+// 6. Favoriler (localStorage)
+// ---------------------------------------------------------
+// Pasaport "okuduklarım", favoriler "beğendiklerim" listesi. Okumadan da beğenilebilir,
+// o yüzden ayrı bir listede tutuyoruz. Kapak da saklanıyor ki pasaport sayfasında
+// favorinin kapağı gösterilebilsin.
+const FAVORI_ANAHTARI = "kapaksiz-favoriler";
+
+function favorileriOku() {
+  try {
+    const kayitlar = JSON.parse(localStorage.getItem(FAVORI_ANAHTARI));
+    return Array.isArray(kayitlar) ? kayitlar : [];   // Kayıt yoksa JSON.parse(null) = null → []
+  } catch (hata) {
+    console.error("Favori kaydı okunamadı:", hata);
+    return [];
+  }
+}
+
+function favorileriKaydet(kayitlar) {
+  localStorage.setItem(FAVORI_ANAHTARI, JSON.stringify(kayitlar));
+}
+
+function favorideMi(anahtar) {
+  return favorileriOku().some(function (kayit) {
+    return kayit.anahtar === anahtar;
+  });
+}
+
+// Kitap favorideyse çıkarır, değilse ekler (aç/kapa düğmesi gibi).
+// Döndürdüğü değer: İşlemden sonra kitap favoride mi (true/false).
+function favoriyiDegistir(kitap) {
+  const kayitlar = favorileriOku();
+
+  if (favorideMi(kitap.anahtar)) {
+    // filter: Bu kitap dışındakileri tutar, yani bu kitabı listeden çıkarır.
+    favorileriKaydet(kayitlar.filter(function (kayit) {
+      return kayit.anahtar !== kitap.anahtar;
+    }));
+    return false;
+  }
+
+  kayitlar.push({
+    anahtar: kitap.anahtar,
+    baslik: kitap.baslik,
+    yazar: kitap.yazar,
+    kapakId: kitap.kapakId,
+    tarih: new Date().toISOString()
+  });
+  favorileriKaydet(kayitlar);
+  return true;
 }

@@ -3,8 +3,10 @@
 // 1. Mühürleri localStorage'daki kayıtlardan oluşturma
 // 2. Yıllık hedef: kaydetme ve ilerleme çubuğu
 // 3. Pasaportu sıfırlama
+// 4. Favoriler: listeleme ve listeden çıkarma
 //
-// main.js'teki fonksiyonları kullanır: pasaportuOku, pasaportuKaydet, ogeOlustur
+// main.js'teki fonksiyonları kullanır: pasaportuOku, pasaportuKaydet, ogeOlustur,
+// favorileriOku, favoriyiDegistir, KAPAK_ADRESI
 // =========================================================
 
 const muhurListesi = document.querySelector("#muhur-listesi");
@@ -14,6 +16,8 @@ const hedefFormu = document.querySelector("#hedef-formu");
 const hedefSayisi = document.querySelector("#hedef-sayisi");
 const ilerlemeMetni = document.querySelector("#ilerleme-metni");
 const hedefCubugu = document.querySelector("#hedef-cubugu");
+const favoriListesi = document.querySelector("#favori-listesi");
+const favoriBosDurum = document.querySelector("#favori-bos-durum");
 
 const HEDEF_ANAHTARI = "kapaksiz-hedef";
 const BU_YIL = new Date().getFullYear();
@@ -132,7 +136,59 @@ sifirlaDugmesi.addEventListener("click", function () {
 
 
 // ---------------------------------------------------------
+// 4. Favoriler
+// ---------------------------------------------------------
+
+// Tek bir favori kaydından liste öğesi oluşturur:
+// <li class="favori">
+//   <img class="favori-kapak" src="..." alt="Masumiyet Müzesi kitabının kapağı">
+//   <span class="favori-baslik">Masumiyet Müzesi</span>
+//   <span class="favori-yazar">Orhan Pamuk</span>
+//   <button class="kart-kapat-dugmesi">Favorilerden çıkar</button>
+// </li>
+function favoriOlustur(kayit) {
+  const favori = ogeOlustur("li", "favori");
+
+  const kapak = ogeOlustur("img", "favori-kapak");
+  kapak.src = KAPAK_ADRESI + kayit.kapakId + "-M.jpg";
+  kapak.alt = kayit.baslik + " kitabının kapağı";
+  kapak.loading = "lazy";                 // Ekrana yaklaşınca yüklensin
+
+  // Görünüşü "↺ Alıntıya dön" ile aynı (bağlantı gibi küçük düğme), o sınıfı tekrar kullanıyoruz.
+  const cikarDugmesi = ogeOlustur("button", "kart-kapat-dugmesi", "Favorilerden çıkar");
+  cikarDugmesi.type = "button";
+  cikarDugmesi.setAttribute("aria-label", kayit.baslik + " kitabını favorilerden çıkar");
+
+  // Olay: click. favoriyiDegistir kitap favorideyse çıkarır; sonra listeyi yeniden çizeriz.
+  cikarDugmesi.addEventListener("click", function () {
+    favoriyiDegistir(kayit);
+    favorileriGoster();
+  });
+
+  favori.append(
+    kapak,
+    ogeOlustur("span", "favori-baslik", kayit.baslik),
+    ogeOlustur("span", "favori-yazar", kayit.yazar),
+    cikarDugmesi
+  );
+  return favori;
+}
+
+function favorileriGoster() {
+  const kayitlar = favorileriOku().reverse();   // Son eklenen en başta
+
+  favoriListesi.replaceChildren();
+  kayitlar.forEach(function (kayit) {
+    favoriListesi.appendChild(favoriOlustur(kayit));
+  });
+
+  favoriBosDurum.hidden = kayitlar.length > 0;
+}
+
+
+// ---------------------------------------------------------
 // Başlat
 // ---------------------------------------------------------
 muhurleriGoster();
 ilerlemeyiGoster();
+favorileriGoster();

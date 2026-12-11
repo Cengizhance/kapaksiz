@@ -9,7 +9,7 @@ CEN303 Web Mobil Programlama dersi final projesi (bireysel). Sadece HTML, CSS ve
 
 ## Projenin amacı
 
-Kapaksız, "kör randevu" usulü çalışan bir kitap sitesi. Kitaplar kâğıda sarılmış paketler gibi görünür. Paketin üstünde sadece kitabın **ilk cümlesi** ve birkaç etiket yazar. Kapak, isim ve yazar gizlidir. Kullanıcı ilk cümlesini beğendiği paketi açar, kart döner ve kitap ortaya çıkar. Okuduğu kitapları "Okudum, mühürle" düğmesiyle okuma pasaportuna mühür olarak basar ve yıllık okuma hedefini takip eder.
+Kapaksız, "kör randevu" usulü çalışan bir kitap sitesi. Kitaplar kâğıda sarılmış paketler gibi görünür. Paketin üstünde sadece kitabın **ilk cümlesi** ve birkaç etiket yazar. Kapak, isim ve yazar gizlidir. Kullanıcı ilk cümlesini beğendiği paketi açar, kart döner ve kitap ortaya çıkar. Okuduğu kitapları "Okudum, mühürle" düğmesiyle okuma pasaportuna mühür olarak basar ve yıllık okuma hedefini takip eder. Beğendiği kitabı "♡ Favorilere ekle" düğmesiyle favorilerine ekleyebilir.
 
 Amaç, kitabı kapağına ya da ününe göre değil, yazısına göre seçmeyi teşvik etmek.
 
@@ -19,7 +19,7 @@ Amaç, kitabı kapağına ya da ününe göre değil, yazısına göre seçmeyi 
 | --- | --- |
 | `index.html`: Ana Sayfa | Karşılama bölümü, 8 ruh hali kartı (`data/moods.json`'dan gelir), her gün değişen "günün kör randevusu" |
 | `randevu.html`: Kör Randevu | Ruh hali seçimi, ilk cümlede arama, Open Library'den gelen 12 paket. Paketler tıklayınca ya da Enter/Boşluk ile döner; açık paketin boş yerine ya da "↺ Alıntıya dön" düğmesine basınca tekrar ilk cümleye döner. |
-| `pasaport.html`: Pasaportum | Mühürlenen kitaplar, yıllık hedef formu ve ilerleme çubuğu, pasaportu sıfırlama |
+| `pasaport.html`: Pasaportum | Mühürlenen kitaplar, yıllık hedef formu ve ilerleme çubuğu, pasaportu sıfırlama, kapaklarıyla favori kitaplar |
 | `iletisim.html`: Kitap Öner | JavaScript ile doğrulanan kitap öneri formu |
 
 Bütün sayfalarda aynı üst menü, karanlık mod düğmesi ve alt bilgi var. Telefonda menü hamburger düğmesiyle açılıp kapanıyor.
@@ -31,7 +31,7 @@ kapaksiz/
 ├── index.html, randevu.html, pasaport.html, iletisim.html
 ├── css/style.css        Tek CSS dosyası
 ├── js/tema.js           Karanlık mod tercihini sayfa çizilmeden uygular (<head>'de)
-├── js/main.js           Bütün sayfaların ortak kodu (menü, tema, veri, kart, pasaport kaydı)
+├── js/main.js           Bütün sayfaların ortak kodu (menü, tema, veri, kart, pasaport ve favori kaydı)
 ├── js/anasayfa.js       Ana sayfaya özel kod
 ├── js/randevu.js        Kör randevu sayfasına özel kod
 ├── js/pasaport.js       Pasaport sayfasına özel kod
@@ -76,9 +76,9 @@ Satır numaraları teslim anındaki koda göredir.
 | --- | --- |
 | Harici `.js`, satır içi olay yok | Bütün kod `js/` klasöründe. HTML'de hiç `onclick` vb. yok. |
 | `addEventListener` ile en az 3 farklı olay | `click` `main.js:47`, `keydown` `main.js:56`, `change` `randevu.js:168`, `input` `randevu.js:185`, `submit` `iletisim.js:84` |
-| `createElement` ile dinamik öğeler | `main.js:349` (`ogeOlustur` yardımcısı), `main.js:361` (`kitapKartiOlustur`), `anasayfa.js:25` (ruh hali kartı), `pasaport.js:32` (mühür) |
+| `createElement` ile dinamik öğeler | `main.js:349` (`ogeOlustur` yardımcısı), `main.js:361` (`kitapKartiOlustur`), `anasayfa.js:25` (ruh hali kartı), `pasaport.js:37` (mühür), `pasaport.js:150` (favori) |
 | Arama / filtre | `randevu.js:128` (`paketleriGoster`): yüklenen paketleri `filter` + `includes` ile Türkçe ilk cümlede süzer (`:136-139`). Ruh hali seçimi de API'den gelen kitapları konuya göre filtreler. |
-| `classList` | `main.js:36` (menü `toggle`), `main.js:142` (hata durumu), `iletisim.js:70` (`.hatali`) |
+| `classList` | `main.js:36` (menü `toggle`), `main.js:142` (hata durumu), `iletisim.js:70` (`.hatali`), `main.js:453` (favori düğmesi `.favoride`) |
 
 ### JavaScript: veri
 
@@ -86,8 +86,8 @@ Satır numaraları teslim anındaki koda göredir.
 | --- | --- |
 | `fetch` + `async/await` | `main.js:122` (`ruhHalleriniGetir`), `main.js:151` (`kitaplariGetir`), `main.js:202` (`turkKitaplariniGetir`), `main.js:286` (`turkceyeCevir`). `yanit.ok` kontrolü `main.js:129`. |
 | Yükleniyor durumu | `randevu.js:53` ("paketler hazırlanıyor..."), `randevu.js:94` ("Türkçeye çevriliyor..."), ortak fonksiyon `durumGoster` `main.js:140` |
-| Hata durumu | `try/catch` ile `randevu.js:58-116` (Türk kitapları ve Open Library ayrı ayrı denenir, biri çalışmazsa öbürüyle devam edilir), `anasayfa.js:54`, `anasayfa.js:95`. Çeviri servisi çalışmazsa o kitaplar hiç gösterilmez, sitede İngilizce cümle görünmez (`main.js:`, `randevu.js:101-105`). |
-| `localStorage` | Tema: `tema.js:12`, `main.js:112`. Pasaport: `main.js:512` (okuma, `JSON.parse`), `main.js:521` (yazma). Çeviri önbelleği: `main.js:331`. Yıllık hedef: `pasaport.js:114`. |
+| Hata durumu | `try/catch` ile `randevu.js:58-116` (Türk kitapları ve Open Library ayrı ayrı denenir, biri çalışmazsa öbürüyle devam edilir), `anasayfa.js:54`, `anasayfa.js:95`. Çeviri servisi çalışmazsa o kitaplar hiç gösterilmez, sitede İngilizce cümle görünmez (`main.js:306`, `randevu.js:101-105`). |
+| `localStorage` | Tema: `tema.js:12`, `main.js:112`. Pasaport: `main.js:530` (okuma, `JSON.parse`), `main.js:539` (yazma). Favoriler: `main.js:577` (okuma), `main.js:586` (yazma). Çeviri önbelleği: `main.js:331`. Yıllık hedef: `pasaport.js:118`. |
 
 ### JavaScript: form (`js/iletisim.js`)
 
@@ -122,7 +122,7 @@ Bazı kitaplarda ilk cümle yok ya da başka dilde. Bunlar `main.js:235` (`ilkCu
 
 ### Türk kitapları (`data/turk-kitaplari.json`)
 
-Open Library'de Türk yazarların kitapları ve kapakları var, ama ilk cümleleri kayıtlı değil (30 Türk yazar tarandı; neredeyse hiçbirinde yok). Bu yüzden Türk kitapları kendi JSON dosyamızda, gerçek Türkçe ilk cümleleriyle tutuluyor ve ilgili ruh halinin paketlerine karıştırılıyor (`main.js:`, `randevu.js:58-105`). Kapakları yine Open Library'den geliyor.
+Open Library'de Türk yazarların kitapları ve kapakları var, ama ilk cümleleri kayıtlı değil (30 Türk yazar tarandı; neredeyse hiçbirinde yok). Bu yüzden Türk kitapları kendi JSON dosyamızda, gerçek Türkçe ilk cümleleriyle tutuluyor ve ilgili ruh halinin paketlerine karıştırılıyor (`main.js:202`, `randevu.js:58-105`). Kapakları yine Open Library'den geliyor.
 
 Şu an 39 roman var (ör. Tanpınar, Sabahattin Ali, Oğuz Atay, Yusuf Atılgan, Orhan Pamuk, Orhan Kemal, Kemal Tahir, Yaşar Kemal, Reşat Nuri, Halit Ziya, Halide Edib, Peyami Safa, Aziz Nesin, İhsan Oktay Anar); her ruh halinde 6-14 tane. Kör Randevu'daki paketlerin çoğu ve ana sayfadaki günün randevusu bu listeden gelir. Cümleler ezberden yazılmadı ve her kaydın `kaynak` alanında nereden alındığı yazıyor:
 
